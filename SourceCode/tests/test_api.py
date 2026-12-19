@@ -1,3 +1,5 @@
+import logging
+
 from .conftest import register_and_login
 from SourceCode.database import get_db
 from SourceCode.main import app
@@ -85,7 +87,8 @@ def test_patch_rejects_empty_or_null_updates(client):
     assert client.patch(f"/tickets/{ticket_id}", json={"priority": None}).status_code == 422
 
 
-def test_admin_authorization_dashboard_users_and_ticket_updates(client):
+def test_admin_authorization_dashboard_users_and_ticket_updates(client, caplog):
+    caplog.set_level(logging.INFO, logger="support_tickets")
     register_and_login(client)
     client.post("/tickets", json=ticket_payload())
     client.post("/logout")
@@ -98,12 +101,17 @@ def test_admin_authorization_dashboard_users_and_ticket_updates(client):
         db.close()
     client.post("/login", json={"email": "admin@example.com", "password": "AdminPass@123"})
     assert client.get("/admin/dashboard").json()["total_tickets"] == 1
+    assert "Administrator accessed dashboard: admin_id=" in caplog.text
     users = client.get("/admin/users")
     assert users.status_code == 200
     assert all("password" not in user for user in users.json())
+    assert "Administrator retrieved users: admin_id=" in caplog.text
     all_tickets = client.get("/admin/tickets")
     assert all_tickets.status_code == 200
+    assert "Administrator retrieved all tickets: admin_id=" in caplog.text
     ticket_id = all_tickets.json()[0]["id"]
+    assert client.get(f"/tickets/{ticket_id}").status_code == 200
+    assert "Administrator retrieved ticket: ticket_id=" in caplog.text
     updated = client.patch(f"/admin/tickets/{ticket_id}", json={"status": "In Progress", "priority": "High"})
     assert updated.status_code == 200
     assert updated.json()["status"] == "In Progress"
@@ -117,7 +125,8 @@ def test_normal_user_cannot_access_admin_endpoints(client):
     assert client.patch("/admin/tickets/1", json={"priority": "High"}).status_code == 403
 
 
-def test_admin_can_view_all_tickets_on_regular_list(client):
+def test_admin_can_view_all_tickets_on_regular_list(client, caplog):
+    caplog.set_level(logging.INFO, logger="support_tickets")
     register_and_login(client)
     client.post("/tickets", json=ticket_payload())
     client.post("/logout")
@@ -129,6 +138,9 @@ def test_admin_can_view_all_tickets_on_regular_list(client):
         db.close()
     client.post("/login", json={"email": "admin@example.com", "password": "AdminPass@123"})
     assert len(client.get("/tickets").json()) == 1
+    assert len(client.get("/tickets").json()) == 1
+    assert "Administrator retrieved tickets: admin_id=" in caplog.text
+    assert "Administrator retrieved tickets from cache: admin_id=" in caplog.text
 
 
 def test_user_ticket_creation_invalidates_admin_all_ticket_cache(client):

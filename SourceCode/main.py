@@ -167,19 +167,28 @@ def create_ticket(payload: TicketCreate, user: User = Depends(require_normal_use
 def list_tickets(user: User = Depends(get_current_user), store: TicketStore = Depends(get_ticket_store)):
     cached = cache.get_ticket_list(user.id)
     if cached is not None:
-        logger.info("Tickets retrieved from cache: user_id=%s", user.id)
+        if user.role == "admin":
+            logger.info("Administrator retrieved tickets from cache: admin_id=%s count=%s", user.id, len(cached))
+        else:
+            logger.info("Tickets retrieved from cache: user_id=%s", user.id)
         return cached
     tickets = store.list_all() if user.role == "admin" else store.list_for_user(user.id)
     result = [TicketOut.model_validate(ticket).model_dump(mode="json") for ticket in tickets]
     cache.set_ticket_list(user.id, result)
-    logger.info("Tickets retrieved: user_id=%s count=%s", user.id, len(tickets))
+    if user.role == "admin":
+        logger.info("Administrator retrieved tickets: admin_id=%s count=%s", user.id, len(tickets))
+    else:
+        logger.info("Tickets retrieved: user_id=%s count=%s", user.id, len(tickets))
     return result
 
 
 @app.get("/tickets/{ticket_id}", response_model=TicketOut)
 def read_ticket(ticket_id: int, user: User = Depends(get_current_user), store: TicketStore = Depends(get_ticket_store)):
     ticket = get_owned_ticket(ticket_id, user, store)
-    logger.info("Ticket retrieved: ticket_id=%s user_id=%s", ticket_id, user.id)
+    if user.role == "admin":
+        logger.info("Administrator retrieved ticket: ticket_id=%s admin_id=%s", ticket_id, user.id)
+    else:
+        logger.info("Ticket retrieved: ticket_id=%s user_id=%s", ticket_id, user.id)
     return ticket
 
 
@@ -212,9 +221,9 @@ def delete_ticket(ticket_id: int, user: User = Depends(get_current_user), store:
 
 
 @app.get("/admin/dashboard", response_model=AdminDashboard)
-def admin_dashboard(db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
+def admin_dashboard(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     counts = dict(db.query(SupportTicket.status, func.count(SupportTicket.id)).group_by(SupportTicket.status).all())
-    return AdminDashboard(
+    dashboard = AdminDashboard(
         total_users=db.query(User).count(),
         total_tickets=sum(counts.values()),
         open_tickets=counts.get("Open", 0),
@@ -222,16 +231,22 @@ def admin_dashboard(db: Session = Depends(get_db), _admin: User = Depends(requir
         resolved_tickets=counts.get("Resolved", 0),
         closed_tickets=counts.get("Closed", 0),
     )
+    logger.info("Administrator accessed dashboard: admin_id=%s", admin.id)
+    return dashboard
 
 
 @app.get("/admin/users", response_model=list[UserOut])
-def admin_users(db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
-    return db.query(User).order_by(User.id).all()
+def admin_users(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    users = db.query(User).order_by(User.id).all()
+    logger.info("Administrator retrieved users: admin_id=%s count=%s", admin.id, len(users))
+    return users
 
 
 @app.get("/admin/tickets", response_model=list[AdminTicketOut])
-def admin_tickets(store: TicketStore = Depends(get_ticket_store), _admin: User = Depends(require_admin)):
-    return store.list_all()
+def admin_tickets(store: TicketStore = Depends(get_ticket_store), admin: User = Depends(require_admin)):
+    tickets = store.list_all()
+    logger.info("Administrator retrieved all tickets: admin_id=%s count=%s", admin.id, len(tickets))
+    return tickets
 
 
 @app.patch("/admin/tickets/{ticket_id}", response_model=TicketOut)
