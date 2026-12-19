@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+support_tickets.db
+support_tickets.db-shm
+support_tickets.db-wal

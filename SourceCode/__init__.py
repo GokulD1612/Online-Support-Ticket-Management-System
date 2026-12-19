@@ -1,0 +1,1 @@
+"""Online support ticket management application."""

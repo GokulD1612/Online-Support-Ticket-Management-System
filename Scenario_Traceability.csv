@@ -1,0 +1,42 @@
+Scenario ID,Executed (Yes/No),Screenshot filename,Log verified (Yes/No),Notes
+P01,Yes,Swagger_Screenshots/Positive/P01_Register.png,Yes,Register a new normal user
+P02,Yes,Swagger_Screenshots/Positive/P02_Login.png,Yes,Login using valid credentials
+P03,Yes,Swagger_Screenshots/Positive/P03_UserDashboard.png,Yes,Access user dashboard
+P04,Yes,Swagger_Screenshots/Positive/P04_CreateTicket.png,Yes,Create a support ticket
+P05,Yes,Swagger_Screenshots/Positive/P05_MyTickets.png,Yes,Retrieve personal tickets
+P06,Yes,Swagger_Screenshots/Positive/P06_TicketDetails.png,Yes,Retrieve an individual ticket
+P07,Yes,Swagger_Screenshots/Positive/P07_PutUpdate.png,Yes,Update ticket using PUT
+P08,Yes,Swagger_Screenshots/Positive/P08_PatchUpdate.png,Yes,Partially update ticket using PATCH
+P09,Yes,Swagger_Screenshots/Positive/P09_DeleteOwnTicket.png,Yes,Delete own ticket
+P10,Yes,Swagger_Screenshots/Positive/P10_Logout.png,Yes,Logout
+P11,Yes,Swagger_Screenshots/Positive/P11_AdminLogin.png,Yes,Administrator login
+P12,Yes,Swagger_Screenshots/Positive/P12_AdminDashboard.png,Yes,Access admin dashboard
+P13,Yes,Swagger_Screenshots/Positive/P13_AllUsers.png,Yes,Retrieve registered users
+P14,Yes,Swagger_Screenshots/Positive/P14_AllTickets.png,Yes,Retrieve all tickets
+P15,Yes,Swagger_Screenshots/Positive/P15_AdminStatusUpdate.png,Yes,Administrator updates ticket status
+P16,Yes,Swagger_Screenshots/Positive/P16_AdminPriorityUpdate.png,Yes,Administrator updates ticket priority
+P17,Yes,Swagger_Screenshots/Positive/P17_AdminDeleteTicket.png,Yes,Administrator deletes ticket
+N01,Yes,Swagger_Screenshots/Negative/N01_InvalidEmail.png,Yes,Invalid registration email
+N02,Yes,Swagger_Screenshots/Negative/N02_DuplicateEmail.png,Yes,Duplicate registration email
+N03,Yes,Swagger_Screenshots/Negative/N03_MissingFields.png,Yes,Missing registration fields
+N04,Yes,Swagger_Screenshots/Negative/N04_IncorrectPassword.png,Yes,Incorrect login password
+N05,Yes,Swagger_Screenshots/Negative/N05_UnknownEmail.png,Yes,Unknown login email
+N06,Yes,Swagger_Screenshots/Negative/N06_DashboardUnauthenticated.png,Yes,Dashboard without authentication
+N07,Yes,Swagger_Screenshots/Negative/N07_NormalUserAdminDashboard.png,Yes,Normal user accesses admin dashboard
+N08,Yes,Swagger_Screenshots/Negative/N08_OtherUsersTicket.png,Yes,Access another user's ticket returns 404
+N09,Yes,Swagger_Screenshots/Negative/N09_MissingTicketTitle.png,Yes,Ticket create missing title
+N10,Yes,Swagger_Screenshots/Negative/N10_EmptyDescription.png,Yes,Ticket create empty description
+N11,Yes,Swagger_Screenshots/Negative/N11_InvalidPriority.png,Yes,Ticket create invalid priority
+N12,Yes,Swagger_Screenshots/Negative/N12_MissingTicketRead.png,Yes,Retrieve missing ticket
+N13,Yes,Swagger_Screenshots/Negative/N13_MissingTicketPut.png,Yes,Update missing ticket
+N14,Yes,Swagger_Screenshots/Negative/N14_MissingTicketDelete.png,Yes,Delete missing ticket
+N15,Yes,Swagger_Screenshots/Negative/N15_InvalidCategory.png,Yes,Update ticket with invalid category
+N16,Yes,Swagger_Screenshots/Negative/N16_TicketsAfterLogout.png,Yes,Protected endpoint after logout
+N17,Yes,Swagger_Screenshots/Negative/N17_NormalUserAdminUpdate.png,Yes,Normal user attempts admin ticket update
+N18,Yes,Swagger_Screenshots/Negative/N18_PublicAdminRole.png,Yes,Public registration attempts admin role
+E01,Yes,Swagger_Screenshots/Exceptions/E01_PytestEvidence.png,Yes,Controlled ticket creation database failure
+E02,Yes,Swagger_Screenshots/Exceptions/E02_PytestEvidence.png,Yes,Controlled ticket retrieval failure
+E03,Yes,Swagger_Screenshots/Exceptions/E03_PytestEvidence.png,Yes,Controlled ticket update failure
+E04,Yes,Swagger_Screenshots/Exceptions/E04_PytestEvidence.png,Yes,Controlled ticket deletion failure
+E05,Yes,Swagger_Screenshots/Exceptions/E05_PytestEvidence.png,Yes,Mocked dependency exception
+E06,Yes,Swagger_Screenshots/Exceptions/E06_PytestEvidence.png,Yes,Controlled database dependency failure
